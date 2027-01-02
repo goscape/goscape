@@ -308,14 +308,15 @@ packetcapture:
 
 | Topic | What is in it | Message |
 |---|---|---|
-| `events.auth` | Logins, logouts and refused logins; bans and mutes; characters that were deleted | `AuthEnvelope` |
+| `events.auth` | Logins, logouts and refused logins; bans and mutes; what players [report](accounts.md#reports-from-players) of each other; characters that were deleted | `AuthEnvelope` |
 | `events.world` | Where players are (when they have moved, and once a minute), public chat, experience and levels, scripts that failed | `WorldEnvelope` |
 | `events.wealth` | Trades, stakes, items dropped and picked up | `WealthEnvelope` |
 | `events.player_input` | Private chat | `PlayerInputEnvelope` |
 | `events.replay_packets` | With `packetcapture`: every packet of every session, in both directions | `ReplayEnvelope` |
 
 The messages are protobuf. Their contract, with a comment on each field, is
-`proto/events/v1/` on each revision branch. What holds for all of them:
+[`proto/events/v1/`](https://github.com/goscape/goscape-services/tree/main/proto/events/v1)
+in goscape-services. What holds for all of them:
 
 - **The key is the character**, its `account_id`, so that what one character does stays in
   order. That number stays the same when the character is renamed.

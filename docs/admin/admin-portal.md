@@ -7,7 +7,7 @@ serves every revision of the game.
 
 | | It needs | You get |
 |---|---|---|
-| **The portal** | PostgreSQL, and a goscape to ask | Look players up, mute, ban, log out and rename them; help with a website account or disable it; send the worlds a message or shut them down with a countdown; staff accounts with groups and roles; cases; a record of who did what |
+| **The portal** | PostgreSQL, and a goscape to ask | Look players up, mute, ban, log out and rename them; work through what players [report](accounts.md#reports-from-players) of each other; help with a website account or disable it; send the worlds a message or shut them down with a countdown; staff accounts with groups and roles; cases; a record of who did what |
 | **The portal and the analysis** | also Redpanda (or Kafka) and ClickHouse, and a goscape that [sends its events](operations.md#event-export) | All of that, and alerts about botting and real-world trading, a page for every account, groups of linked accounts, recorded sessions to watch, reports |
 
 Start with the portal. The analysis can be added later, and nothing is lost by it.
@@ -26,7 +26,7 @@ never opens goscape's database, and goscape knows nothing of it. So either can b
 stopped or updated without the other.
 
 The service came with goscape `v0.2.0`. To an older server the portal says that it is
-too old.
+too old. Reports from players take goscape `v0.3.0` and goscape-admin `v0.2.0`.
 
 ## Connecting it to your server
 
@@ -143,7 +143,7 @@ far; its image takes its configuration from a file that you mount.
 |---|---|
 | The game server does not answer, or cannot reach its worlds | Is goscape up, is the address right, and does a firewall drop it? |
 | It does not accept this portal's key | `staff_token` is not the same on both sides, or goscape's is empty |
-| It is older than this portal | goscape is older than `v0.2.0` |
+| It is older than this portal | goscape is older than `v0.2.0`, or than `v0.3.0` where it is about reports |
 | Its world could not be told | `friends_server_addresses` is missing at goscape. A ban holds all the same, from the next login on |
 | goscape shows a page about an address it does not know | `redirect_url` is not in `redirect_uris` to the letter |
 
