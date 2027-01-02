@@ -50,6 +50,7 @@ type recordingBridges struct {
 	friends               []recordedFriendsCall
 	loginMod              []recordedLoginModCall
 	logger                []recordedLoggerCall
+	reports               []*loginpb.ReportPlayerRequest
 	inputTracks           []recordedInputTrackingCall  // NAI-73
 	submittedSessionLogs  [][]SessionLog               // NAI-74 — one element per tick flush
 	submittedWealthEvents [][]WealthTransaction        // one element per tick flush
@@ -82,6 +83,9 @@ func (r *recordingBridges) NotifyPlayerBan(staff, username string, until time.Ti
 }
 func (r *recordingBridges) NotifyPlayerMute(staff, username string, until time.Time) {
 	r.loginMod = append(r.loginMod, recordedLoginModCall{method: "NotifyPlayerMute", staff: staff, username: username, until: until})
+}
+func (r *recordingBridges) ReportPlayer(req *loginpb.ReportPlayerRequest) {
+	r.reports = append(r.reports, req)
 }
 func (r *recordingBridges) NotifyPlayerReport(player *Player, offender, reason string) {
 	r.logger = append(r.logger, recordedLoggerCall{method: "NotifyPlayerReport", player: player, offender: offender, reason: reason})
