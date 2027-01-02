@@ -232,7 +232,7 @@ Two records have no end of their own, so they are given one:
 
 | Setting | Default | What is deleted |
 | --- | --- | --- |
-| `account.retention.audit_log` | `8760h` (a year) | Rows of the audit log that are older. A ban or mute stays in force without its row. |
+| `account.retention.audit_log` | `8760h` (a year) | Rows of the audit log that are older, and [reports from players](<#reports-from-players>). A ban or mute stays in force without its row. |
 | `account.retention.known_networks` | `4320h` (180 days) | Networks an account has not logged in from for that long. |
 
 `0` keeps them for good. Any other value must be at least 24 hours.
@@ -266,7 +266,7 @@ An owner can ask for their account to be deleted, under *Settings*, with the cur
 | Deleted | Kept |
 | --- | --- |
 | The email address, the password, the two-factor secret, linked identities, website logins, known and approved networks | The characters' **names**, so that nobody else is given them |
-| The characters' save files, in every profile, and their hiscores, friend and ignore lists and login history | **Bans and mutes** on the characters |
+| The characters' save files, in every profile, and their hiscores, friend and ignore lists and login history, and the reports by and about them | **Bans and mutes** on the characters |
 | The details of the audit log's rows about the account | Those rows themselves, without details, until `retention.audit_log` |
 | Their personal team in the [developer portal](<https://goscape.github.io/goscape/rev-289/admin/developer-portal/index.md#when-an-account-is-deleted>), with its apps | Apps of teams that have others in them, without the owner's name |
 | The [history of their experience](<https://goscape.github.io/goscape/rev-289/admin/player-data/index.md>), and every yes they gave to an app |  |
@@ -287,6 +287,20 @@ A character that is in the game when the time comes is logged out first, which n
 
 Every limit on this page that speaks of an address or a network needs the real one. Behind a reverse proxy or a gateway, list the proxy in `account.trusted_proxies`; otherwise every visitor shares the proxy's address, the per-address limits become one bucket for the whole site, and every visitor looks like one network to the guessing limit.
 
+## Reports from players
+
+Every client has a **Report abuse** button: a player types a name and picks one of the game's twelve rules. Each report is kept in the database, with who made it, when, in which world and where they stood. There is nothing to switch on. To read them you need the account service, because staff see them there.
+
+Nothing happens to a player because of a report. It is what somebody said, and your staff decide:
+
+- **On the portal's admin pages**, under *Reported players*: who has open reports, those whom the most people reported first. Several characters of one person count as one. The page of the account has the reports themselves, and closes them.
+- **In [goscape-admin](<https://goscape.github.io/goscape/rev-289/admin/admin-portal/index.md>)**, which also shows what a player said about others, and closes the reports together with a ban or mute.
+- **In software of yours**, by [the service below](<#software-for-your-staff>).
+
+To close a report is to say what came of it: something was done, or there was nothing to do. The [audit log](<#what-it-records>) has who closed it. Reports about staff characters and administrators can be seen everywhere but closed on the admin pages only.
+
+What one player says about another for one rule is one open report, however often they say it. Of one player, no more than 50 reports a day are kept. Reports are deleted with the account of either player, and otherwise after [`account.retention.audit_log`](<#what-is-kept-and-for-how-long>).
+
 ## Software for your staff
 
 The portal's admin pages are for looking after accounts, one at a time. For a team of staff there is [goscape-admin](<https://goscape.github.io/goscape/rev-289/admin/admin-portal/index.md>), a portal of its own. It works by a service that software of yours can use as well: a page with a player's history, a bot that bans from a chat room, a list of worlds. Such software asks **StaffService**, a gRPC service on the same port as AccountService (`2006`):
@@ -294,11 +308,12 @@ The portal's admin pages are for looking after accounts, one at a time. For a te
 | What it can do | Calls |
 | --- | --- |
 | Find characters and accounts, and see who is in the game, banned or muted | `SearchCharacters`, `GetCharacter`, `ListOnline`, `ListRestricted`, `SearchAccounts`, `GetAccount` |
+| Read and close what players [report](<#reports-from-players>) | `ListReported`, `ListReports`, `CloseReports` |
 | Act on a character | `RestrictCharacter` (ban, mute, change or end it), `KickCharacter`, `RenameCharacter` |
 | Act on an account | `SetAccountStatus`, `ResetTwoFactor`, `SendPasswordReset`, `SendVerification`, `RequestAccountDeletion`, `CancelAccountDeletion` |
 | Speak to the worlds | `ListWorlds`, `Broadcast`, `ScheduleShutdown` |
 
-The contract, with a comment on every call, is `proto/staff/staff.proto` on each revision branch. Switch it on with a key of its own:
+The contract, with a comment on every call, is [`proto/staff/staff.proto`](<https://github.com/goscape/goscape-services/blob/main/proto/staff/staff.proto>) in goscape-services. Switch it on with a key of its own:
 
 ```yaml
 account:
@@ -317,8 +332,8 @@ Each request carries `authorization: Bearer <staff_token>`. Without a key set, e
 
 ## What it records
 
-- **The audit log** (the portal's admin pages) has a row for each of the above: `login.throttled`, `login.2fa_failed`, `game_login.unconfirmed`, `game_login.approve` / `refuse` / `forget`, `account.email_change_request` / `email_change` / `email_change_cancel`, `account.password_change`, `account.password_reset`, `account.game_logout`, `account.session_end` / `session_end_others` / `session_end_all`, `account.display_name`, `account.mail_step_enable`, `account.delete_request` / `delete_cancel` / `delete`, `character.rename`, `oidc.connect` / `disconnect`, `app.connect` / `disconnect`.
-- **Events.** With [event export](<https://goscape.github.io/goscape/rev-289/admin/operations/index.md#event-export>) on, every auth event (login, refused login, ban or mute) carries `portal_account_id` beside the character's `account_id` — the person, where the character is one of theirs — so a consumer can group a person's characters. It is `0` under `auth_mode: local`. A login also says how many days old the portal account is, whether its address is at a provider of throwaway mailboxes, and how many days old the linked Discord account is. The address itself and the Discord account's id are not sent. A refused login's reason says when it was the guessing limit (`REASON_RATE_LIMITED`), an unapproved place (`REASON_ADDRESS_UNCONFIRMED`) or a staff character without two-factor login (`REASON_STAFF_NEEDS_TWO_FACTOR`).
+- **The audit log** (the portal's admin pages) has a row for each of the above: `login.throttled`, `login.2fa_failed`, `game_login.unconfirmed`, `game_login.approve` / `refuse` / `forget`, `account.email_change_request` / `email_change` / `email_change_cancel`, `account.password_change`, `account.password_reset`, `account.game_logout`, `account.session_end` / `session_end_others` / `session_end_all`, `account.display_name`, `account.mail_step_enable`, `account.delete_request` / `delete_cancel` / `delete`, `character.rename`, `character.reports`, `oidc.connect` / `disconnect`, `app.connect` / `disconnect`.
+- **Events.** With [event export](<https://goscape.github.io/goscape/rev-289/admin/operations/index.md#event-export>) on, every auth event (login, refused login, ban or mute, report) carries `portal_account_id` beside the character's `account_id` — the person, where the character is one of theirs — so a consumer can group a person's characters. It is `0` under `auth_mode: local`. A login also says how many days old the portal account is, whether its address is at a provider of throwaway mailboxes, and how many days old the linked Discord account is. The address itself and the Discord account's id are not sent. A refused login's reason says when it was the guessing limit (`REASON_RATE_LIMITED`), an unapproved place (`REASON_ADDRESS_UNCONFIRMED`) or a staff character without two-factor login (`REASON_STAFF_NEEDS_TWO_FACTOR`).
 
 ## Settings at a glance
 
@@ -335,7 +350,7 @@ Each request carries `authorization: Bearer <staff_token>`. Without a key set, e
 | `account.game_login.trust_ttl` | `2160h` | An approved place lapses after this long unused; `0` never. |
 | `account.game_login.approval_ttl` | `1h` | How long a refused login can be approved for. |
 | `account.two_factor.staff_required` | `true` | A character with a staff level can log in to the game only while its account has two-factor login on, with an app. |
-| `account.retention.audit_log` | `8760h` | How long rows of the audit log are kept; `0` for good. |
+| `account.retention.audit_log` | `8760h` | How long rows of the audit log and reports from players are kept; `0` for good. |
 | `account.retention.known_networks` | `4320h` | How long a network nobody logs in from any more is remembered; `0` for good. |
 | `login.session_retention` | `4320h` | How long the record of a login to the game is kept; `0` for good. |
 | `account.rename.by_owner` | `false` | Whether owners can rename their characters; administrators always can. |
