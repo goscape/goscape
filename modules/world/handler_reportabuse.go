@@ -16,7 +16,7 @@ import (
 //     (no protect-set; matches TS line 14).
 //  3. Optional moderator-mute branch (gated 3-way: moderatorMute &&
 //     p.staffModLevel > 0 && cfg.NodeProduction).
-//  4. Logger bridge call.
+//  4. Logger bridge call, and the report's way to staff (Server.reportPlayer).
 //  5. MessageGame ack.
 //  6. reportAbuseProtect = true.
 //
@@ -75,6 +75,7 @@ func handleReportAbuse(p *Player, payload []byte) (bool, error) {
 	}
 
 	s.loggerBridge.NotifyPlayerReport(p, util.FromBase37(offender), reasonLabel(reason))
+	s.reportPlayer(p, util.FromBase37(offender), reason)
 	p.MessageGame("Thank-you, your abuse report has been received")
 	p.reportAbuseProtect = true
 	return true, nil

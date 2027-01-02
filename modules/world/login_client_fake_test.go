@@ -139,6 +139,10 @@ func (f *fakeLoginClient) PlayerMute(ctx context.Context, req *loginpb.PlayerMut
 	return nil
 }
 
+func (f *fakeLoginClient) ReportPlayer(context.Context, *loginpb.ReportPlayerRequest) error {
+	return nil
+}
+
 func (f *fakeLoginClient) ReportFeedEvents(ctx context.Context, req *loginpb.ReportFeedEventsRequest) error {
 	if f.reportFeed == nil {
 		return nil
