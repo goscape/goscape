@@ -963,7 +963,7 @@ func TestHandleOpLocUHappyPathWithOtherPlayerInv(t *testing.T) {
 	// the claimed item at the claimed slot.
 	other, _ := newTestPlayer(t)
 	other.slot = 2
-	other.uid = 0xDEADBEEF // arbitrary UID; must use UID not slot in invListenOnCom
+	other.uid = 0xDEADB802 // a uid ends in the slot and is more than it; must use UID not slot in invListenOnCom
 	other.active = true
 	other.invs = map[int]*inventory.Inventory{}
 	inv := inventory.New(93, 28, inventory.StackNormal)
@@ -973,7 +973,7 @@ func TestHandleOpLocUHappyPathWithOtherPlayerInv(t *testing.T) {
 	s.players.set(2, other)
 
 	// Register listener pointing at other's uid (not slot) for inv type 93.
-	p.invListenOnCom(93, 149, 0xDEADBEEF)
+	p.invListenOnCom(93, 149, 0xDEADB802)
 
 	if _, err := handleOpLocU(p, p2x6Payload(100, 100, 42, 1511, 3, 149)); err != nil {
 		t.Fatalf("handleOpLocU: %v", err)

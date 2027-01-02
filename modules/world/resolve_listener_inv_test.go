@@ -25,7 +25,7 @@ func TestResolveListenerInvWorldSource(t *testing.T) {
 
 // TestResolveListenerInvPlayerSourceMatch is the regression pin for
 // NAI-114 Stage 5. Pre-fix this test FAILS — the function indexes
-// s.players[Source] and Source=98765 trips the >= len(s.players)
+// s.players[Source] and Source=98309 trips the >= len(s.players)
 // bounds check, returning nil. Post-fix it passes via
 // LookupPlayerByUID → target.invs[Type].
 func TestResolveListenerInvPlayerSourceMatch(t *testing.T) {
@@ -33,7 +33,7 @@ func TestResolveListenerInvPlayerSourceMatch(t *testing.T) {
 
 	target := &Player{
 		slot:   5,
-		uid:    98765,
+		uid:    98309, // 48<<11 | 5: a uid ends in the slot
 		active: true,
 		invs: map[int]*inventory.Inventory{
 			42: inventory.New(42, 28, inventory.StackNormal),
@@ -42,7 +42,7 @@ func TestResolveListenerInvPlayerSourceMatch(t *testing.T) {
 	s.players.set(target.slot, target)
 	want := target.invs[42]
 
-	got := resolveListenerInv(s, InventoryListener{Type: 42, Source: 98765})
+	got := resolveListenerInv(s, InventoryListener{Type: 42, Source: 98309})
 
 	if got != want {
 		t.Errorf("resolveListenerInv(player UID): got %p, want %p", got, want)
@@ -73,14 +73,14 @@ func TestResolveListenerInvPlayerSourceNullInv(t *testing.T) {
 
 	target := &Player{
 		slot:   5,
-		uid:    98765,
+		uid:    98309, // 48<<11 | 5: a uid ends in the slot
 		active: true,
 		// invs left nil — Go map reads on a nil map return the zero
 		// value, so target.invs[42] is nil.
 	}
 	s.players.set(target.slot, target)
 
-	got := resolveListenerInv(s, InventoryListener{Type: 42, Source: 98765})
+	got := resolveListenerInv(s, InventoryListener{Type: 42, Source: 98309})
 
 	if got != nil {
 		t.Errorf("resolveListenerInv(null inv slot): got %p, want nil", got)

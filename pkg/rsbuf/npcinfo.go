@@ -17,6 +17,9 @@ const NpcTerminator = 8191
 type NpcInfo struct {
 	buf     *packet.Packet // bit-packed entries
 	updates *packet.Packet // the mask blocks they refer to
+	// tracked is what the observer tracked before this packet, kept from
+	// call to call for its room.
+	tracked []int32
 }
 
 // NewNpcInfo allocates the scratch buffers (info.ts:275-276).
@@ -92,7 +95,8 @@ func (ni *NpcInfo) writeNpcs(b *Buf, player *Player, bytesStart int) int {
 	ni.buf.PBit(8, player.Build.Npcs.Len())
 
 	at := coordgrid.UnpackCoord(player.Coord)
-	for _, nid := range player.Build.Npcs.Iter() {
+	ni.tracked = player.Build.Npcs.AppendTo(ni.tracked[:0])
+	for _, nid := range ni.tracked {
 		var other *Npc
 		if int(nid) < len(b.npcs) {
 			other = b.npcs[nid]
