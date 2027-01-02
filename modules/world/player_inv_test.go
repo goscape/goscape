@@ -304,7 +304,7 @@ func TestUpdateInvsLazyAllocSeedsStockTemp(t *testing.T) {
 	}
 	s.invLookup = invLookupView{s: s}
 	p.client.server = s
-	p.uid = 12345
+	p.uid = composeUID(6, 1)
 	p.active = true
 	p.slot = 1
 	s.players.set(1, p)
@@ -364,7 +364,7 @@ func buildRunWeightInvServer(t *testing.T, p *Player, invTypeID, objTypeID, objW
 	}
 	s.invLookup = invLookupView{s: s}
 	p.client.server = s
-	p.uid = 12345
+	p.uid = composeUID(6, 1)
 	p.active = true
 	p.slot = 1
 	s.players.set(1, p)
@@ -520,7 +520,7 @@ func TestUpdateInvs_SharedInvDoesNotCountToRunWeight(t *testing.T) {
 	}
 	s.invLookup = invLookupView{s: s}
 	p.client.server = s
-	p.uid = 12345
+	p.uid = composeUID(6, 1)
 	p.active = true
 	p.slot = 1
 	s.players.set(1, p)
@@ -615,7 +615,7 @@ func TestUpdateInvsLazyAllocSeedsStockShared(t *testing.T) {
 	}
 	s.invLookup = invLookupView{s: s}
 	p.client.server = s
-	p.uid = 12345
+	p.uid = composeUID(6, 1)
 	p.active = true
 	p.slot = 1
 	s.players.set(1, p)

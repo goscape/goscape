@@ -98,11 +98,12 @@ func (s *Server) LookupPlayerByUID(uid int) script.ActivePlayer {
 	// them. Without this, ~50% of usernames (those with bit 31 set in
 	// composeUID output) failed every p_finduid call after the int32-cast
 	// PushInt fix landed.
+	//
+	// The slot is part of the uid, so there is one player to look at
+	// (World.getPlayerByUid does the same), however many there are.
 	target := int32(uid)
-	for p := range s.players.all() {
-		if int32(p.uid) == target {
-			return p
-		}
+	if p := s.players.get(int(target & 0x7FF)); p != nil && int32(p.uid) == target {
+		return p
 	}
 	return nil
 }
