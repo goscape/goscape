@@ -682,7 +682,7 @@ func TestHandleOpNpcUHappyPathWithOtherPlayerInv(t *testing.T) {
 
 	other, _ := newTestPlayer(t)
 	other.slot = 2
-	other.uid = 0xDEADBEEF // arbitrary UID; must use UID not slot in invListenOnCom
+	other.uid = 0xDEADB802 // a uid ends in the slot and is more than it; must use UID not slot in invListenOnCom
 	other.active = true
 	other.invs = map[int]*inventory.Inventory{}
 	inv := inventory.New(93, 28, inventory.StackNormal)
@@ -691,7 +691,7 @@ func TestHandleOpNpcUHappyPathWithOtherPlayerInv(t *testing.T) {
 	other.slot = 2
 	s.players.set(2, other)
 
-	p.invListenOnCom(93, 149, 0xDEADBEEF)
+	p.invListenOnCom(93, 149, 0xDEADB802)
 
 	if _, err := handleOpNpcU(p, p2x4NpcUPayload(1, 1511, 3, 149)); err != nil {
 		t.Fatalf("handleOpNpcU: %v", err)

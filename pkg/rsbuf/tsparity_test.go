@@ -263,7 +263,7 @@ func runParityStep(t *testing.T, b *Buf, step *parityStep) (got string, ok bool)
 		return hex.EncodeToString(b.NpcInfo.Encode(b, step.Pos, step.PID, step.DX, step.DZ, step.Rebuild)), true
 	case "tracked":
 		build := b.players[step.PID].Build
-		return fmt.Sprintf("players %s npcs %s", joinIDs(build.Players.Iter()), joinIDs(build.Npcs.Iter())), true
+		return fmt.Sprintf("players %s npcs %s", joinIDs(build.Players.AppendTo(nil)), joinIDs(build.Npcs.AppendTo(nil))), true
 	case "observers":
 		return fmt.Sprintf("%d", b.GetNpcObservers(step.NID)), true
 	case "cleanup":
@@ -658,7 +658,7 @@ func runParityScenario(sc *parityScenario, dump bool) (ticks []parityTick, trace
 			nis = append(nis, ni)
 
 			build := b.players[pid].Build
-			fmt.Fprintf(&probe, "%d|%d|%d|%s|%s\n", pid, build.ViewDistance, build.lastResize, joinIDs(build.Players.Iter()), joinIDs(build.Npcs.Iter()))
+			fmt.Fprintf(&probe, "%d|%d|%d|%s|%s\n", pid, build.ViewDistance, build.lastResize, joinIDs(build.Players.AppendTo(nil)), joinIDs(build.Npcs.AppendTo(nil)))
 			if dump {
 				trace = append(trace,
 					fmt.Sprintf("t%d p%d pi %x", tick, pid, pi),
