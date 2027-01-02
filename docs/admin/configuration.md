@@ -49,13 +49,26 @@ start and exits non-zero.
     exits non-zero:
 
     ```text
-    failed to parse config: failed to parse configFile goscape.yaml: yaml: unmarshal errors:
-      line 3: field htp_listen_port not found in type ondemand.Config
+    failed to parse config: failed to parse configFile goscape.yaml: yaml: construct errors: line 3: field htp_listen_port not found in type ondemand.Config
     ```
 
     Fix the key name (or remove the line) and try again. Running
     [`--config.verify`](#flags-about-the-run) catches this before you
     ever bind a port.
+
+A key without a value keeps its default, and so does everything in a section with
+nothing in it:
+
+```yaml
+target:            # still "all"
+world:             # a section whose lines are all comments changes nothing
+  # enable: true
+```
+
+A list is different: with a key and no value it is empty. To make a text empty, write
+`""`. A duration needs its unit (`90s`, `5m`); only `0` goes
+without one. A file holds one YAML document: a second one, after a line `---`, aborts
+startup too.
 
 ## Environment-variable expansion
 
