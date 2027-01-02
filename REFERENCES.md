@@ -27,6 +27,7 @@ and here together.
 **The commit of Client-Java is no longer on GitHub**, and neither is its branch: upstream's
 `225` is an older state of the same work. goscape's maintainers hold a copy. A claim about
 the 225 client that cites this commit cannot be checked against upstream by anybody else.
+Engine was rewritten on GitHub as well and no longer has the commit above.
 
 (Commits captured 2026-06-03 from the goscape-client `REFERENCES.md` 225 pins
 plus the local reference checkouts. The local working copies have since moved
@@ -288,7 +289,7 @@ Notes:
 | Engine-TS | **primary** — authoritative translation source | https://github.com/LostCityRS/Engine-TS | `289` | `5ff1ee8e5cdee80c5ddd21a0a28a8b75e214bec4` |
 | Content | game content packed and served by the server | https://github.com/LostCityRS/Content | `289` | `8b055829b5e3c4356e35a8f50fed11d921595c8a` |
 | Client-Java | the client this server speaks to; wire-protocol cross-check | https://github.com/LostCityRS/Client-Java | `289` | `6834c7255f559db5f1702b8b0e5e7286a7d61244` |
-| Client-TS | second client reference: reads better than the 289 Client-Java (note 3), and the source of goscape-client's icon references | https://github.com/LostCityRS/Client-TS | `289` | `5368ee96217eedcd37f9ad645826ec24a007dc0d` |
+| Client-TS | second client reference: reads better than the 289 Client-Java (note 3), and the source of goscape-client's icon references | https://github.com/LostCityRS/Client-TS | `289` | `bd14371aa9cf14050499382cf636a3a7f38a5ad7` |
 | RuneScriptTS | RuneScript compiler — `@lostcityrs/runescript` `0.9.8`, bundled by Engine-TS at the pin above; reference for `pkg/pack/compiler` | https://github.com/LostCityRS/RuneScriptTS | `main` | `64c548431590b1177d70f616fb93139d263a4117` (what the published 0.9.8 is made from) |
 
 (Commits captured 2026-12-25. Go branch `rev-289` is cut from `rev-274` at
@@ -313,6 +314,7 @@ Notes:
    `8b055829b`, 20 commits: food that heals as in 2005, experience by the npc
    fought, and a run of fixes. Scripts and parameters only; nothing to port.
    docs/PORTING.md on the Go branch has the detail.
+   Client-TS `5368ee96` → `bd14371a` (2027-01-02) only changes its workflows.
 
 ## rev-291 — Go branch `rev-291`
 
@@ -321,7 +323,7 @@ Notes:
 | Engine-TS | **primary** — authoritative translation source | https://github.com/LostCityRS/Engine-TS | `291` | `e7dcb1f921b414898e3c5bc790c9df349e26c643` |
 | Content | game content packed and served by the server | https://github.com/LostCityRS/Content | `291` | `0547baf42f3472d56c13c777847a35158ed2e019` |
 | Client-Java | the client this server speaks to; wire-protocol cross-check | https://github.com/LostCityRS/Client-Java | `291` | `5f3450abc438eecf1f6ad4ffb1afbf20ce07365f` |
-| Client-TS | second client reference, and the source of goscape-client's icon references | https://github.com/LostCityRS/Client-TS | `291` | `635441bd2e2463356b00b080e3d579faccd97941` |
+| Client-TS | second client reference, and the source of goscape-client's icon references | https://github.com/LostCityRS/Client-TS | `291` | `a5bee475d4be4abd4b87397e03436321ebb9ea6b` |
 | RuneScriptTS | RuneScript compiler — `@lostcityrs/runescript` `0.9.8`, bundled by Engine-TS at the pin above; reference for `pkg/pack/compiler` | https://github.com/LostCityRS/RuneScriptTS | `main` | `64c548431590b1177d70f616fb93139d263a4117` (what the published 0.9.8 is made from) |
 
 (Commits captured 2026-12-29. Go branch `rev-291` is cut from `rev-289`.)
@@ -341,6 +343,7 @@ Notes:
    `0547baf42`, 24 commits: the Slayer skill, food that heals as in 2005, more
    of the music tab and a run of fixes. Scripts and parameters only; nothing to
    port. docs/PORTING.md on the Go branch has the detail.
+   Client-TS `635441bd` → `a5bee475` (2027-01-02) only changes its workflows.
 
 ## Future revisions
 
