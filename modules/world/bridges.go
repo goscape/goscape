@@ -37,10 +37,12 @@ type FriendsBridge interface {
 
 // LoginBridgeMod mirrors TS World.loginThread.postMessage('player_ban'/
 // 'player_mute', ...). Production impl is loginGRPCBridgeMod (below),
-// which delegates to LoginClient.PlayerBan / .PlayerMute.
+// which delegates to LoginClient.PlayerBan / .PlayerMute. ReportPlayer is ours:
+// it takes what a player says about another to where staff can read it.
 type LoginBridgeMod interface {
 	NotifyPlayerBan(staff, username string, until time.Time)
 	NotifyPlayerMute(staff, username string, until time.Time)
+	ReportPlayer(req *loginpb.ReportPlayerRequest)
 }
 
 // LoggerBridge is the structured-log sink for engine analytics events.
@@ -302,6 +304,7 @@ func (noopBridges) SetChatMode(string, int)                                   {}
 func (noopBridges) PrivateMessage(string, int32, uint32, uint64, string, int) {}
 func (noopBridges) NotifyPlayerBan(string, string, time.Time)                 {}
 func (noopBridges) NotifyPlayerMute(string, string, time.Time)                {}
+func (noopBridges) ReportPlayer(*loginpb.ReportPlayerRequest)                 {}
 func (noopBridges) NotifyPlayerReport(*Player, string, string)                {}
 func (noopBridges) SubmitInputTracking(*Player, []byte)                       {}
 func (noopBridges) SubmitSessionLogs([]SessionLog)                            {}
@@ -342,7 +345,11 @@ type loginGRPCBridgeMod struct {
 	mu sync.Mutex
 	// last is closed once the login service has the action given last.
 	last chan struct{}
+
+	reports *playerReports
 }
+
+func (b *loginGRPCBridgeMod) ReportPlayer(req *loginpb.ReportPlayerRequest) { b.reports.add(req) }
 
 func (b *loginGRPCBridgeMod) NotifyPlayerBan(staff, username string, until time.Time) {
 	req := &loginpb.PlayerBanRequest{
@@ -385,6 +392,7 @@ func defaultLoginBridgeMod(s *Server) LoginBridgeMod {
 		return &loginGRPCBridgeMod{
 			client: s.loginClient, nodeID: int32(s.cfg.NodeID), profile: s.cfg.NodeProfile,
 			ctx: s.bridgesCtx, deliver: s.untilAccepted, wg: &s.saveWg,
+			reports: &playerReports{client: s.loginClient, log: s.log, ctx: s.bridgesCtx, deliver: s.untilAccepted, wg: &s.saveWg},
 		}
 	}
 	return noopBridges{}

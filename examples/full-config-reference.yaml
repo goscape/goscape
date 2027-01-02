@@ -632,6 +632,7 @@ account:
   retention:
     # Rows of the audit log, bans and mutes given in the game included (the
     # ban itself is on the character and stays in force without its row).
+    # What players reported of each other in the game is kept as long.
     # CLI: --account.retention-audit-log (default: 8760h, a year)
     audit_log: 8760h
     # Networks an account has logged in from, counted from the last login.

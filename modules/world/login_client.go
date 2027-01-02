@@ -27,6 +27,7 @@ type LoginClient interface {
 	PlayerForceLogout(ctx context.Context, req *loginpb.PlayerForceLogoutRequest) error
 	PlayerBan(ctx context.Context, req *loginpb.PlayerBanRequest) error
 	PlayerMute(ctx context.Context, req *loginpb.PlayerMuteRequest) error
+	ReportPlayer(ctx context.Context, req *loginpb.ReportPlayerRequest) error
 	ReportFeedEvents(ctx context.Context, req *loginpb.ReportFeedEventsRequest) error
 	ReportExperience(ctx context.Context, req *loginpb.ReportExperienceRequest) error
 	Close() error
@@ -136,6 +137,13 @@ func (c *grpcLoginClient) PlayerBan(ctx context.Context, req *loginpb.PlayerBanR
 // it again until the login service has accepted it (Server.untilAccepted).
 func (c *grpcLoginClient) PlayerMute(ctx context.Context, req *loginpb.PlayerMuteRequest) error {
 	_, err := c.client.PlayerMute(ctx, req)
+	return err
+}
+
+// ReportPlayer tells the login service what one player says about another. The
+// caller sends it again until it is accepted (playerReports).
+func (c *grpcLoginClient) ReportPlayer(ctx context.Context, req *loginpb.ReportPlayerRequest) error {
+	_, err := c.client.ReportPlayer(ctx, req)
 	return err
 }
 
