@@ -111,9 +111,9 @@ func (c *Config) RegisterFlagsAndApplyDefaults(f *flag.FlagSet) {
 }
 
 // ReadYAML puts what a configuration file says over what c has. What the file
-// does not say stays, and so does what it names without a value ("world:"). A
-// key that there is none of is an error, and so is a second document, which
-// would go unread.
+// does not say stays, and so does what it names without a value ("world:"),
+// except for a list, which is then empty. A key that there is none of is an
+// error, and so is a second document, which would go unread.
 func (c *Config) ReadYAML(text []byte) error {
 	l, err := yaml.NewLoader(bytes.NewReader(text), yaml.WithKnownFields())
 	if err != nil {
