@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"io"
 	"net"
-	"os"
 	"path/filepath"
 	"slices"
 	"testing"
@@ -1188,21 +1187,13 @@ func TestHandleClientCheat_Snapshot_WritesHeapFile(t *testing.T) {
 	p.staffModLevel = 3
 	go io.Copy(io.Discard, cc)
 
-	preFiles, _ := filepath.Glob(filepath.Join(os.TempDir(), "heap-*.pprof"))
-
+	// A folder of its own: whatever else runs writes to the shared one too.
+	dir := t.TempDir()
+	t.Setenv("TMPDIR", dir)
 	dispatchTeleCheat(t, p, "snapshot")
 
-	postFiles, _ := filepath.Glob(filepath.Join(os.TempDir(), "heap-*.pprof"))
-	if len(postFiles) <= len(preFiles) {
-		t.Errorf("snapshot did not write a heap-*.pprof file (pre=%d, post=%d)", len(preFiles), len(postFiles))
-	}
-
-	// Cleanup newly-created files.
-	for _, f := range postFiles {
-		found := slices.Contains(preFiles, f)
-		if !found {
-			os.Remove(f)
-		}
+	if files, _ := filepath.Glob(filepath.Join(dir, "heap-*.pprof")); len(files) != 1 {
+		t.Errorf("snapshot wrote %d heap-*.pprof files, want 1", len(files))
 	}
 }
 
