@@ -5,8 +5,12 @@ import (
 	"testing"
 	"time"
 
+	"google.golang.org/protobuf/proto"
+
+	"github.com/goscape/goscape-services/pkg/loginpb"
 	util "github.com/goscape/goscape-services/pkg/util/jstring"
 	io2 "github.com/zsrv/goscape/pkg/io/isaac"
+	"github.com/zsrv/goscape/pkg/io/protocol/revision"
 )
 
 // reportAbusePayload builds the 10-byte REPORT_ABUSE payload:
@@ -70,6 +74,40 @@ func TestHandleReportAbuseInRangeReasonFiresLoggerAndMessageAndProtect(t *testin
 	}
 	if !p.reportAbuseProtect {
 		t.Error("reportAbuseProtect: must be true after successful report")
+	}
+	if _, err := handleReportAbuse(p, payload); err != nil || len(rec.reports) != 1 {
+		t.Errorf("a second report in the same tick: %v, %d reports sent", err, len(rec.reports))
+	}
+}
+
+// What staff get to read: who says it about whom, when, and where that was.
+func TestHandleReportAbuse_Report(t *testing.T) {
+	p, rec := reportAbuseSetup(t)
+	p.session, p.x, p.z, p.level = "11111111-1111-1111-1111-111111111111", 3222, 3218, 1
+	p.client.server.cfg.NodeID, p.client.server.cfg.NodeProfile = 10, "beta"
+	before := time.Now()
+	if _, err := handleReportAbuse(p, reportAbusePayload(util.ToBase37("bob"), ReportAbuseRealWorldTrading, false)); err != nil {
+		t.Fatal(err)
+	}
+	if len(rec.reports) != 1 {
+		t.Fatalf("reports: %v", rec.reports)
+	}
+	got := rec.reports[0]
+	if at := got.At.AsTime(); at.Before(before) || at.After(time.Now()) {
+		t.Errorf("at %v", at)
+	}
+	want := &loginpb.ReportPlayerRequest{
+		Reporter: "alice", Reported: "bob", Reason: 11, At: got.At, NodeId: 10, Profile: "beta", Revision: revision.Expected,
+		SessionUuid: p.session, X: 3222, Z: 3218, Level: 1,
+	}
+	if !proto.Equal(got, want) {
+		t.Errorf("sent %v\nwant %v", got, want)
+	}
+
+	// A reason that the game has not comes from a changed client.
+	p.reportAbuseProtect = false
+	if _, err := handleReportAbuse(p, reportAbusePayload(util.ToBase37("bob"), 12, false)); err != nil || len(rec.reports) != 1 {
+		t.Errorf("reason 12: %v, reports %v", err, rec.reports)
 	}
 }
 
