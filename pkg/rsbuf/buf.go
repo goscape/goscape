@@ -65,7 +65,7 @@ func (b *Buf) RemovePlayer(pid int32) {
 	if p := b.players[pid]; p != nil {
 		pos := coordgrid.UnpackCoord(p.Coord)
 		b.zoneMap.Zone(pos.X, pos.Level, pos.Z).RemovePlayer(pid)
-		for _, nid := range p.Build.Npcs.Iter() {
+		for _, nid := range p.Build.Npcs.AppendTo(nil) {
 			if n := b.npcs[nid]; n != nil {
 				n.Observers = max(n.Observers-1, 0)
 			}

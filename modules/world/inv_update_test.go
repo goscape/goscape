@@ -377,7 +377,7 @@ func TestUpdateInvsCrossPlayerNonSlotUID(t *testing.T) {
 	s.invs = make(map[int]*inventory.Inventory)
 
 	owner, _ := newInvListenerTestPlayer(t, s, 2)
-	owner.uid = 0xABCDEF // far above len(s.players); pre-fix `players[0xABCDEF]` panics
+	owner.uid = 0xABC802 // ends in slot 2, far above len(s.players); pre-fix `players[0xABC802]` panics
 	inv := inventory.New(93, 28, inventory.StackNormal)
 	inv.Update = true
 	owner.invs[93] = inv
