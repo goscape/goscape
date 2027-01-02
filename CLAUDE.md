@@ -174,7 +174,7 @@ only and are joined to the owner through the auth topic. By decision (2026-12-23
 account-wide control is the portal account's `disabled` status.
 
 What the world tells the login service and holds nowhere else — the save of a player who has left, a ban,
-a mute, that a login came to nothing (`takeLoginBack`) — goes through `Server.untilAccepted` (`modules/world/login_delivery.go`), which tries until the
+a mute, that a login came to nothing (`takeLoginBack`), what a player reports of another (`player_reports.go`, with a queue of its own, so that nothing waits for it) — goes through `Server.untilAccepted` (`modules/world/login_delivery.go`), which tries until the
 login service has it, on a goroutine that `saveWg` tracks, so that a stopping world waits for it
 (`world.shutdown_save_timeout`). So a logout can arrive twice, and late: `PlayerLogout` in `modules/login`
 changes nothing for a character who is in another world by then, and `saving` lets one save of a character
