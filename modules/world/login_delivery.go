@@ -11,7 +11,7 @@ import (
 
 // Some of what the world tells the login service exists nowhere else once it
 // is said: the last save of a player who has left the world, a ban or a mute,
-// and that a login came to nothing. untilAccepted is how those are sent. A login service that is being
+// what a player reports of another, and that a login came to nothing. untilAccepted is how those are sent. A login service that is being
 // restarted, or cannot be reached for an hour, delays them and loses nothing.
 //
 // TS keeps every save in World.logoutRequests and posts it again every 15
