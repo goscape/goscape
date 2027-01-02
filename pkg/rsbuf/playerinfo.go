@@ -17,6 +17,9 @@ type PlayerInfo struct {
 	// updates collects the mask blocks those entries refer to, in the
 	// same order. It is appended to buf at the end.
 	updates *packet.Packet
+	// tracked is what the observer tracked before this packet, kept from
+	// call to call for its room.
+	tracked []int32
 }
 
 // NewPlayerInfo allocates the scratch buffers (info.ts:18-19).
@@ -123,7 +126,8 @@ func (pi *PlayerInfo) writePlayers(b *Buf, player *Player, bytesStart int) int {
 	pi.buf.PBit(8, player.Build.Players.Len())
 
 	at := coordgrid.UnpackCoord(player.Coord)
-	for _, pid := range player.Build.Players.Iter() {
+	pi.tracked = player.Build.Players.AppendTo(pi.tracked[:0])
+	for _, pid := range pi.tracked {
 		var other *Player
 		if int(pid) < len(b.players) {
 			other = b.players[pid]

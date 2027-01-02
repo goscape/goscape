@@ -61,13 +61,11 @@ func (s *idBitSet) Len() int {
 	return len(s.ids)
 }
 
-// Iter returns a copy of the contained ids in insertion order. Caller-
-// owned: mutating the returned slice does not affect the set. Mirrors
-// upstream IdBitSet::iter at build.rs:53-55 which clones the Vec.
-func (s *idBitSet) Iter() []int32 {
-	out := make([]int32, len(s.ids))
-	copy(out, s.ids)
-	return out
+// AppendTo appends the contained ids to dst in insertion order and returns
+// it. What it returns does not change with the set, so that a walk over it
+// may remove from the set (upstream's IdBitSet::iter clones for that, too).
+func (s *idBitSet) AppendTo(dst []int32) []int32 {
+	return append(dst, s.ids...)
 }
 
 // Clear empties the set: zeros all bit-words and truncates the ids

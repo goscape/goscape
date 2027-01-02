@@ -26,7 +26,7 @@ func TestIdBitSet_InsertIdempotent(t *testing.T) {
 	if s.Len() != 1 {
 		t.Errorf("after triple Insert(10), Len: got %d, want 1", s.Len())
 	}
-	if got := s.Iter(); len(got) != 1 || got[0] != 10 {
+	if got := s.AppendTo(nil); len(got) != 1 || got[0] != 10 {
 		t.Errorf("Iter: got %v, want [10]", got)
 	}
 }
@@ -63,7 +63,7 @@ func TestIdBitSet_IterPreservesInsertionOrder(t *testing.T) {
 	s.Insert(5)
 	s.Insert(15)
 	s.Insert(10)
-	got := s.Iter()
+	got := s.AppendTo(nil)
 	want := []int32{20, 5, 15, 10}
 	if len(got) != len(want) {
 		t.Fatalf("Iter len: got %d, want %d", len(got), len(want))
@@ -81,7 +81,7 @@ func TestIdBitSet_IterAfterRemove(t *testing.T) {
 	s.Insert(2)
 	s.Insert(3)
 	s.Remove(2)
-	got := s.Iter()
+	got := s.AppendTo(nil)
 	want := []int32{1, 3}
 	if len(got) != 2 || got[0] != want[0] || got[1] != want[1] {
 		t.Errorf("Iter after Remove(2): got %v, want %v", got, want)
@@ -91,12 +91,12 @@ func TestIdBitSet_IterAfterRemove(t *testing.T) {
 func TestIdBitSet_IterIsCopy(t *testing.T) {
 	s := newIdBitSet(2048, 250)
 	s.Insert(7)
-	got := s.Iter()
+	got := s.AppendTo(nil)
 	got[0] = 99 // mutate caller-owned slice
 	if !s.Contains(7) {
 		t.Error("Iter return mutation leaked into bit-array")
 	}
-	if s.Iter()[0] != 7 {
+	if s.AppendTo(nil)[0] != 7 {
 		t.Error("Iter return mutation leaked into ids slice")
 	}
 }
